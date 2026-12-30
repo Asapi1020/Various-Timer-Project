@@ -1,6 +1,6 @@
 # Various Timer Project
 
-Vercel上で動作するTypeScript APIと、定期実行用のGoogle Apps Scriptをまとめたプロジェクトです。地震速報とSteam Workshop更新をDiscordへ通知します。
+Vercel上で動作するTypeScript APIです。地震速報をDiscordへ通知します。
 
 ## 必要なもの
 
@@ -43,10 +43,6 @@ pnpm run format
 | `GET /api/status` | 稼働確認 |
 | `GET /api/earthquake` | P2P地震情報の地震データを取得 |
 | `GET /api/earthquake/alert` | 未通知の地震をDiscordへ送信。`Authorization: Bearer <EARTHQUAKE_API_TOKEN>` が必要 |
-| `GET /api/workshop?appID=<id>&sort=lastUploaded`（または `lastUpdated`） | Steam Workshop一覧を取得 |
-| `GET /api/workshop/alert?...` | Workshopの新規投稿・更新を通知 |
-
-Workshop通知のクエリには `appID`、`lastAlerted`、`webhookUrl`、`lastUploadedThreadID`、`lastUpdatedThreadID` が必要です。詳細なパラメータ変換は `src/interface-adapters/workshop/Controller.ts` を参照してください。
 
 ## 地震速報の流れ
 
@@ -57,14 +53,6 @@ Redisにキーがない場合はUnix epochを初期値として扱います。�
 地震地点の画像には国土地理院の淡色地図タイルを使います。`code_p.json` の地点座標をWeb Mercatorへ変換し、固定サイズの震度マーカーを重ねた1024×1024 PNGを生成します。出典リンクはEmbedの説明欄に表示します。
 
 タイル画像はプロセス内で24時間キャッシュし、最大128枚を保持します。同時取得数は4に制限します。タイル取得・画像合成に失敗した場合はフォールバック画像を使わず、APIエラーとして返します。地図を含まないデータ（地点情報なし、または座標を解決できない場合）は画像なしで通知します。
-
-`main.gs` の `checkEarthquake` はBearer tokenを付けて `/api/earthquake/alert` を呼び出します。通知時刻はRedisで管理するため、Apps Script側で `lastAlerted` を渡す必要はありません。
-
-## Google Apps Script (Deprecated)
-
-GASとの併用は現在サポートしていません。
-
-`main.gs` にはYouTube確認、地震速報、KF2 Workshop確認の関数があります。Apps Scriptのスクリプトプロパティに、利用する関数に応じて `TIMER_PROJECT_API`、`TIMER_PROJECT_TOKEN`、`YOUTUBE_ANNOUNCER_API`、`KF2_WORKSHOP_WEBHOOK_URL`、`KF2_WORKSHOP_LAST_UPLOADED_THREAD_ID`、`KF2_WORKSHOP_LAST_UPDATED_THREAD_ID` などを設定してください。各関数はApps Scriptの時間主導型トリガーから実行できます。
 
 ## 地点データ
 

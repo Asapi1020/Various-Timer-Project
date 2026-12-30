@@ -14,7 +14,6 @@
 * カーソルが進むのは `discordWebhook.sendMessage` が成功したときのみです。失敗したメッセージが再試行されるよう、Redis への書き込みは成功判定の後に維持してください。
 * Redis の値が未設定の場合は現在 Unix エポック扱いとなり、初回実行時に取得可能なフィードエントリが処理されます。
 * `Redis.fromEnv()` には `UPSTASH_REDIS_REST_URL` と `UPSTASH_REDIS_REST_TOKEN`（SDK は `KV_REST_API_*` の組にも対応）が必要です。`VERCEL_OIDC_TOKEN` のみでは Redis の設定になりません。
-* `main.gs` は `EARTHQUAKE_API_TOKEN` を用いてアラートエンドポイントを呼び出します。地震カーソルは保持しません。
 
 ## 地震マップ
 
@@ -27,5 +26,4 @@
 
 ## その他のコンポーネント
 
-* `src/usecases/WorkshopUsecase.ts` は Steam Workshop の通知を処理します。`main.gs` には Apps Script のスケジュール実行用ヘルパーが含まれます。
 * `scripts/data/code_p.dat` は `node scripts/convert-station.js` で `scripts/data/code_p.json` に変換されます。
