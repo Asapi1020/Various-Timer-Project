@@ -10,9 +10,7 @@ function checkYouTube() {
 function checkEarthquake() {
 	const properties = PropertiesService.getScriptProperties();
 	const baseUrl = properties.getProperty("TIMER_PROJECT_API");
-	const lastAlerted = properties.getProperty("EARTHQUAKE_LAST_ALERTED");
 	const url = `${baseUrl}/api/earthquake/alert`;
-	const query = lastAlerted ? `?lastAlerted=${lastAlerted}` : "";
 
 	const token = properties.getProperty("TIMER_PROJECT_TOKEN");
 	const options = {
@@ -23,7 +21,7 @@ function checkEarthquake() {
 		muteHttpExceptions: true,
 	};
 
-	const response = UrlFetchApp.fetch(url + query, options);
+	const response = UrlFetchApp.fetch(url, options);
 	Logger.log(response);
 
 	const { data } = getJSON(response);
@@ -31,7 +29,6 @@ function checkEarthquake() {
 		throw new Error("data is invalid");
 	}
 
-	properties.setProperty("EARTHQUAKE_LAST_ALERTED", data);
 }
 
 function checkKF2Workshop() {

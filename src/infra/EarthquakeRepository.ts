@@ -1,28 +1,38 @@
 import * as cheerio from "cheerio";
 import type { Earthquake } from "../domain";
-import { toEarthquake } from "../interface-adapters/earthquake";
+import { toEarthquakes, toTsunami } from "./interface-adapters/earthquake";
 
 export class EarthquakeRepository {
-	private typhoonHost = "https://typhoon.yahoo.co.jp";
-	private earthquakeUrl = `${this.typhoonHost}/weather/jp/earthquake/list/`;
+	private readonly baseURL = "https://api.p2pquake.net/v2/history";
+	private readonly earthquakeInformationCode = "551";
+	private readonly tsunamiInformationCode = "552";
 
-	async getEarthquakeData(): Promise<Earthquake.Data[]> {
-		const response = await fetch(this.earthquakeUrl);
-		const html = await response.text();
-		const $ = cheerio.load(html);
-
-		const eqhist = $("#eqhist");
-		const rows = eqhist.find('tr[bgcolor="#ffffff"]');
-		const tableData = rows.map((_, row) => {
-			const cells = $(row)
-				.find("td")
-				.map((_, cell) => $(cell).text().trim())
-				.get();
-			const link = $(row).find("td a").attr("href");
-			return toEarthquake(cells[0], cells[1], cells[2], cells[3], `${this.typhoonHost}${link}`);
+	async getEarthquakeData(limit = 10): Promise<Earthquake.Data[]> {
+		const params = new URLSearchParams({
+			codes: this.earthquakeInformationCode,
+			limit: limit.toString(),
 		});
 
-		return tableData.get();
+		const response = await fetch(`${this.baseURL}?${params.toString()}`);
+
+		if (!response.ok) {
+			throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);
+		}
+
+		const data = await response.json();
+		return toEarthquakes(data);
+	}
+
+	async getTsunamiData(): Promise<Earthquake.TsunamiDetail> {
+		const response = await fetch(`${this.baseURL}?code=${this.tsunamiInformationCode}&limit=1`);
+
+		if (!response.ok) {
+			throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);
+		}
+
+		const data = await response.json();
+
+		return toTsunami(data);
 	}
 
 	async getEarthquakeImage(url: string): Promise<string | null> {

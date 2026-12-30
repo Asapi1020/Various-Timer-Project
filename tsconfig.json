@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
-    "moduleResolution": "node",
-    "module": "commonJS",
+    "moduleResolution": "nodenext",
+    "module": "NodeNext",
     "lib": ["ES2022"],
     "esModuleInterop": true,
     "resolveJsonModule": true,
