@@ -20,7 +20,7 @@ export class EarthquakeUsecase {
 		const lastAlerted = await this.redis.getEarthquakeLastAlertedDate();
 		const data = await this.infra.earthquake.getEarthquakeData();
 		const dataToAlertSorted = data
-			.filter((datum) => datum.time.getTime() > lastAlerted.getTime())
+			.filter((datum) => datum.time.getTime() > lastAlerted.getTime() && datum.earthquake.maxScale >= 40)
 			.sort((a, b) => a.time.getTime() - b.time.getTime());
 
 		let latestTime = lastAlerted;
